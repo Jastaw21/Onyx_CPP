@@ -24,6 +24,7 @@ std::array<Piece, 6> Evaluator::blackPieces = {
         };
 int Evaluator::kingShieldPenalty = 10;
 int Evaluator::openfilePenalty = 10;
+int Evaluator::passedPawnBonus = 12;
 
 constexpr int queenEndgameWeight = 45;
 constexpr int rookEndgameWeight = 20;
@@ -337,7 +338,7 @@ int Evaluator::PassedPawnScore(const bool forWhite, const MaterialRecord& whiteM
         relevantPawns &= relevantPawns -1;
     }
 
-    return totalPassedPawns * 12; // a pawn if we have 8 passed pawns
+    return totalPassedPawns * passedPawnBonus;
 }
 
 void Evaluator::PopulateMaterialRecord(const Board& board, const bool forWhite, MaterialRecord& outMaterial){

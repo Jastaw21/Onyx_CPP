@@ -69,6 +69,15 @@ public:
                     .isValid = true
                 };
         options_.addOption(contempt);
+        Option passedPawnBonus = {
+                    .name = "passedpawnbonus",
+                    .value = 12,
+                    .min = -20,
+                    .max = 20,
+                    .defaultValue = 12,
+                    .isValid = true
+        };
+        options_.addOption(passedPawnBonus);
     }
 
     Board& GetBoard(){ return board_; }

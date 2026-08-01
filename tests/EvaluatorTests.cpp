@@ -71,7 +71,9 @@ TEST(EvaluatorTests, PassedPawns){
     Evaluator::PopulateMaterialRecord(board,false,blackMat);
 
     auto whitePPScore = Evaluator::PassedPawnScore(true,whiteMat,blackMat);
-    EXPECT_GT(whitePPScore,0);
+    EXPECT_EQ(whitePPScore,Evaluator::passedPawnBonus);
+    auto blackPPScore = Evaluator::PassedPawnScore(false,whiteMat,blackMat);
+    EXPECT_EQ(blackPPScore,0);
 }
 
 TEST(EvaluatorTests,PassedPawsNeedAdjacentFilesEmpty){
@@ -86,5 +88,20 @@ TEST(EvaluatorTests,PassedPawsNeedAdjacentFilesEmpty){
 
     auto whitePPScore = Evaluator::PassedPawnScore(true,whiteMat,blackMat);
     EXPECT_EQ(whitePPScore,0);
+    auto blackPPScore = Evaluator::PassedPawnScore(false,whiteMat,blackMat);
+    EXPECT_EQ(blackPPScore,0);
 
+}
+
+TEST(EvaluatorTests,BlackPP){
+    auto board = Board("8/2p1kp2/1p4p1/7p/P2P4/2K5/7P/8 b - - 0 1");
+    MaterialRecord whiteMat;
+    Evaluator::PopulateMaterialRecord(board,true,whiteMat);
+    MaterialRecord blackMat;
+    Evaluator::PopulateMaterialRecord(board,false,blackMat);
+
+    auto whitePPScore = Evaluator::PassedPawnScore(true,whiteMat,blackMat);
+    EXPECT_EQ(whitePPScore,0);
+    auto blackPPScore = Evaluator::PassedPawnScore(false,whiteMat,blackMat);
+    EXPECT_GT(blackPPScore,0);
 }

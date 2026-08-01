@@ -48,6 +48,9 @@ void SearchController::PushOptions(Options& options) const{
 
     const auto& ofPen = options["ofpen"];
     Evaluator::openfilePenalty = std::get<int>(ofPen.value);
+
+    const auto& ppBon = options["passedpawnbonus"];
+    Evaluator::passedPawnBonus = std::get<int>(ppBon.value);
 }
 
 void SearchController::onNewGame(){ transpositionTable_.Reset(); }
