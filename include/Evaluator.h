@@ -17,7 +17,7 @@ struct Material {
     int pawnCount = 0;
 
     Bitboard King = 0ULL;
-    int kingCount = 0;
+    int kingCount = 1; // must always be one on the board
 
     Bitboard Bishop = 0ULL;
     int bishopCount = 0;
@@ -26,7 +26,7 @@ struct Material {
     int rookCount = 0;
 
     Bitboard Knight = 0ULL;
-    int knightCount = 1; // always 1
+    int knightCount = 0;
 
     Bitboard Queen = 0ULL;
     int queenCount = 0;
