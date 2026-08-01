@@ -142,9 +142,9 @@ int Evaluator::Evaluate(const Board& board){
     const auto b_kssScore = KingOpenFileScore(false, board, blackMaterial);
     score += w_kssScore - b_kssScore;
 
-    const auto wPP = PassedPawnScore(true, whiteMaterial, blackMaterial);
-    const auto bPP = PassedPawnScore(false,whiteMaterial,blackMaterial);
-    score += wPP - bPP;
+    //const auto wPP = PassedPawnScore(true, whiteMaterial, blackMaterial);
+    //const auto bPP = PassedPawnScore(false,whiteMaterial,blackMaterial);
+    //score += wPP - bPP;
 
     // normalise to side to move
     return score * (board.whiteToMove() ? 1 : -1);

@@ -3,7 +3,7 @@
 //
 
 #include <gtest/gtest.h>
-#include <pstl/algorithm_impl.h>
+
 
 #include "Evaluator.h"
 #include "MagicBitboards.h"
