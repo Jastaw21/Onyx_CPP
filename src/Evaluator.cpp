@@ -221,12 +221,11 @@ MaterialEval Evaluator::EvaluateMaterial(const Board& board, const bool forWhite
             const auto thisSquare = static_cast<Square>(std::countr_zero(placements));
             const auto index = forWhite ? thisSquare ^ 56 : thisSquare;
             const auto startScore = squareScores[index].start;
+            const auto endScore = squareScores[index].end;
 
-            if (ratio > 0.001f) {
-                const auto endScore = squareScores[index].end;
-
-                eval.pieceSquareScore += startScore * ratio + endScore * (1.0f - ratio);
-            } else { eval.pieceSquareScore += startScore; }
+            // ratio is 1 with full material and 0 with no pieces left (pawns + kings only),
+            // so a bare pawn endgame uses the pure endgame tables
+            eval.pieceSquareScore += startScore * ratio + endScore * (1.0f - ratio);
 
             placements &= placements - 1;
         }

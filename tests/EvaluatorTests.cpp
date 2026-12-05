@@ -67,3 +67,11 @@ TEST(EvaluatorTests, KingShield) {
     const auto randomPawn = Evaluator::KingShieldScoreByColour(true, board);
     EXPECT_EQ(randomPawn, threeDown);
 }
+
+TEST(EvaluatorTests, BareKingUsesEndgameTable){
+    // no pieces besides kings -> endgame ratio is 0, so only the endgame table should count
+    // white king on e1: kingTables e1 is {start 0, end -30}
+    const auto board = Board("4k3/8/8/8/8/8/8/4K3 w - - 0 1");
+    Material mat;
+    EXPECT_EQ(Evaluator::EvaluateMaterial(board, true, mat).pieceSquareScore, -30);
+}
