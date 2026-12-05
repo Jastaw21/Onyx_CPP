@@ -13,7 +13,7 @@
 
 
 class SearchController;
-static constexpr int MAX_PLY = 64;
+static constexpr int MAX_PLY = 128;
 using PVTable = Move[MAX_PLY][MAX_PLY];
 using PVLength = int[MAX_PLY];
 

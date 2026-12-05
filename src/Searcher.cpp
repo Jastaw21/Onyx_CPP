@@ -102,6 +102,9 @@ SearchFlag Searcher::DoSearch(const int depthRemaining, const int depthFromRoot,
             return SearchFlag{-contempt, true};
     }
 
+    if (depthFromRoot >= MAX_PLY - 1)
+        return {Evaluator::Evaluate(board), true};
+
     // check to see if we can return early with a transposition table cutoff
     Move ttMove;
     if (int ttScore = 0; ProbeTT(ttMove, ttScore, depthFromRoot, depthRemaining, alpha, beta)) {
@@ -281,6 +284,9 @@ SearchFlag Searcher::Quiescence(int alpha, const int beta, const int depthFromRo
 
     if (Referee::isDraw(board))
         return SearchFlag{-contempt,true};
+
+    if (depthFromRoot >= MAX_PLY - 1)
+        return {Evaluator::Evaluate(board), true};
 
     const TTEntry* tt = controller_->transpositionTable().GetEntry(board.getHash());
     Move ttMove;
