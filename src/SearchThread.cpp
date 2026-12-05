@@ -25,5 +25,6 @@ void SearchThread::loop(){
             lastResults = res;
             searching = false;
         }
+        cv.notify_all();
     }
 }

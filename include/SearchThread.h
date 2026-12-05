@@ -45,7 +45,11 @@ public:
 
     Searcher& GetSearcher(){ return searcher_; }
 
-    void Stop(){ token_.stop(); }
+    void Stop(){
+        token_.stop();
+        std::unique_lock lock(mutex);
+        cv.wait(lock, [this]{ return !searching; });
+    }
     SearchResults getLastResults() const{ return lastResults; }
 
 private:
