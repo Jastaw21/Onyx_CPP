@@ -298,6 +298,8 @@ void Board::FromFen(const Fen& fen){
     // reset the boards
     board_.fill(Piece());
     boards_.fill(0ULL);
+    // reset history
+    history_.clear();
 
     int rank = 7;
     int file = 0;
