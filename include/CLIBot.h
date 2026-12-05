@@ -86,20 +86,22 @@ public:
     void onSetOption(const SetOptionCommand& setOptionCommand);
 
 
+    void onExplain(ExplainCommand explainCommand);
     // clang-format off
     void HandleCommand(const Command& cmd){
 
         std::visit(Overloaded{
-               [this](const UCICommand& c)          { onUCI(c); },
-               [this](const GoCommand& c)           { onGo(c); },
-               [this](const StopCommand& c)         { onStop(c); },
-               [this](const QuitCommand& c)         { onQuit(c); },
-               [this](const IsReadyCommand& c)      { onIsReady(c); },
-               [this](const PositionCommand& c)     { onPosition(c); },
-               [this](const NewGameCommand& c)      { onNewGame(c); },
-               [this](const PrintDebugCommand& c)   { onPrintDebug(c); },
-               [this](const SetOptionCommand& c)    { onSetOption(c); },
-               [this](const EvalCommand& c)         { onEval(c);}
+                    [this](const UCICommand& c)          { onUCI(c); },
+                    [this](const GoCommand& c)           { onGo(c); },
+                    [this](const StopCommand& c)         { onStop(c); },
+                    [this](const QuitCommand& c)         { onQuit(c); },
+                    [this](const IsReadyCommand& c)      { onIsReady(c); },
+                    [this](const PositionCommand& c)     { onPosition(c); },
+                    [this](const NewGameCommand& c)      { onNewGame(c); },
+                    [this](const PrintDebugCommand& c)   { onPrintDebug(c); },
+                    [this](const SetOptionCommand& c)    { onSetOption(c); },
+                    [this](const EvalCommand& c)         { onEval(c);},
+                    [this](const ExplainCommand& c)      { onExplain(c);}
         }, cmd);
     }
 

@@ -37,7 +37,9 @@ std::optional<Command> UCIParser::parse(const std::string& parseTarget){
 
         if (type == TokenType::SETOPTION) { return parseSetOption(); }
 
-        if (type == TokenType::EVAL) {return  EvalCommand{};}
+        if (type == TokenType::EVAL) { return EvalCommand{}; }
+
+        if (type == TokenType::Explain) { return ExplainCommand{}; }
     }
 
     return std::nullopt; // no valid command found

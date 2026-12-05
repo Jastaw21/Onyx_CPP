@@ -47,6 +47,7 @@ struct SetOptionCommand {
 };
 
 struct EvalCommand{};
+struct ExplainCommand{};
 
 using Command = std::variant<
     UCICommand,
@@ -58,7 +59,8 @@ using Command = std::variant<
     NewGameCommand,
     PrintDebugCommand,
     SetOptionCommand,
-    EvalCommand
+    EvalCommand,
+    ExplainCommand
 >;
 
 class UCIParser {

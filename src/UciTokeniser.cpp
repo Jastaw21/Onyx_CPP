@@ -112,6 +112,7 @@ void Tokeniser::handleToken(std::string& builtToken){
     else if (builtToken == "name") {type = TokenType::NAME;}
     else if (builtToken == "value") {type = TokenType::VALUE;}
     else if (builtToken == "eval") {type = TokenType::EVAL;}
+    else if (builtToken == "explain") {type = TokenType::Explain;}
 
     //unknown token
     else { type = getUnknownTokenType(builtToken); }
