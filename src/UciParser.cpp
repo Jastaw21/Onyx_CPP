@@ -137,7 +137,7 @@ std::optional<Command> UCIParser::parseGo(){
                 break;
             }
             default:
-                std::cout << "Unhandled go token\n";
+                std::cerr << "Unhandled go token\n";
         }
     }
     result.timeControl = tc;
