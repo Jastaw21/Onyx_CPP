@@ -56,8 +56,12 @@ void SearchController::onDepthComplete(const SearchInfo& info) const{
     const auto te = timer_.elapsedMs();
     const auto elapsed = te < 1 ? 1 : te; // clamp to 1 to avoid div by 0
 
+    const std::string score = isMateScore(info.bestScore)
+                                  ? toMateText(info.bestScore)
+                                  : "cp " + std::to_string(info.bestScore);
+
     std::cout
-            << "info depth " << info.depth << " multipv 1 " << "score cp " << info.bestScore << " nodes "
+            << "info depth " << info.depth << " multipv 1 " << "score " << score << " nodes "
             << info.stats.nodes << " nps " << static_cast<int>(info.stats.nodes / elapsed * 1000.0) << " time " <<
             elapsed
             << " pv " << info.pv << std::endl;

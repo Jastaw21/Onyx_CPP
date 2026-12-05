@@ -81,14 +81,14 @@ SearchResults Searcher::search(const SearchOptions& options){
 }
 
 int Searcher::DecodeMateScore(const int score, const int depthFromRoot){
-    if (score > MATE - 500) return score - depthFromRoot;
-    if (score < -(MATE - 500)) return score + depthFromRoot;
+    if (score > MATE_THRESHOLD) return score - depthFromRoot;
+    if (score < -MATE_THRESHOLD) return score + depthFromRoot;
     return score;
 }
 
 int Searcher::EncodeMateScore(const int score, const int depthFromRoot){
-    if (score > MATE - 500) return score + depthFromRoot;
-    if (score < -(MATE - 500)) return score - depthFromRoot;
+    if (score > MATE_THRESHOLD) return score + depthFromRoot;
+    if (score < -MATE_THRESHOLD) return score - depthFromRoot;
     return score;
 }
 

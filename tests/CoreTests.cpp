@@ -286,3 +286,11 @@ TEST(CoreTests, CantRevealCheckWithEnPassant){
     auto move = Move(33, 42,EnPassant);
     EXPECT_FALSE(Referee::MoveIsLegal(board,move));
 }
+
+TEST(CoreTests, MateText){
+    EXPECT_EQ(toMateText(MATE - 1), "mate 1");   // we mate next move
+    EXPECT_EQ(toMateText(MATE - 7), "mate 4");   // 7 ply = 4 of our moves
+    EXPECT_EQ(toMateText(-(MATE - 2)), "mate -1"); // we get mated after 1 move
+    EXPECT_TRUE(isMateScore(MATE - 1));
+    EXPECT_FALSE(isMateScore(1500));
+}

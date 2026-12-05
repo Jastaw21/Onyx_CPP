@@ -157,7 +157,17 @@ void fillRandomArray(ArrayType* array, std::mt19937& rng) {
 
 constexpr int MATE = 20000;
 constexpr int INF = 30000;
-inline bool isMateScore(const int score){ return std::abs(score) >= MATE; }
+// any score beyond this is a mate score (mate found within 500 ply)
+constexpr int MATE_THRESHOLD = MATE - 500;
+inline bool isMateScore(const int score){ return std::abs(score) > MATE_THRESHOLD; }
+
+// UCI "mate N": N is in moves (not ply), negative when we are being mated
+inline std::string toMateText(const int score){
+    const int plyToMate = MATE - std::abs(score);
+    const int movesToMate = (plyToMate + 1) / 2;
+    return "mate " + std::to_string(score < 0 ? -movesToMate : movesToMate);
+}
+
 inline int correctedMatedScore(const int score, const int plyFromRoot){
     if (!isMateScore(score)) return score;
     if (score > 0) return score - plyFromRoot;
