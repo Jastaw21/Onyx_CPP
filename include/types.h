@@ -52,10 +52,10 @@ using OptionValue = std::variant<int, bool, std::string>;
 using InfoCallback = std::function<void(const SearchInfo&)>;
 
 
-constexpr inline uint64_t FILE_A = 0x101010101010101;
-constexpr inline uint64_t FILE_B = 0x202020202020202;
-constexpr inline uint64_t FILE_C = 0x404040404040404;
-constexpr inline uint64_t FILE_D = 0x808080808080808;
+constexpr inline uint64_t FILE_A = 0x0101010101010101;
+constexpr inline uint64_t FILE_B = 0x0202020202020202;
+constexpr inline uint64_t FILE_C = 0x0404040404040404;
+constexpr inline uint64_t FILE_D = 0x0808080808080808;
 constexpr inline uint64_t FILE_E = 0x1010101010101010;
 constexpr inline uint64_t FILE_F = 0x2020202020202020;
 constexpr inline uint64_t FILE_G = 0x4040404040404040;

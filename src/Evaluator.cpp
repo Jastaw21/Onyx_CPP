@@ -44,7 +44,7 @@ float actualPieceValue(const MaterialRecord& material){
             material.bishopCount * bishopEndgameWeight +
             material.knightCount * knightEndgameWeight;
 
-    return  std::min(1.0f, actVal / static_cast<float>(startPieceValue));
+    return std::min(1.0f, actVal / static_cast<float>(startPieceValue));
 }
 
 // clang-format off
@@ -119,14 +119,13 @@ Psq Evaluator::knightTables = Psq{
 
 // clang-format on
 int Evaluator::Evaluate(const Board& board){
-
     int score = 0;
 
     MaterialRecord whiteMaterial;
-    PopulateMaterialRecord(board,true,whiteMaterial);
+    PopulateMaterialRecord(board, true, whiteMaterial);
 
     MaterialRecord blackMaterial;
-    PopulateMaterialRecord(board,false,blackMaterial);
+    PopulateMaterialRecord(board, false, blackMaterial);
 
     const auto whiteMaterialValue = MaterialScore(whiteMaterial);
     const auto blackMaterialValue = MaterialScore(blackMaterial);
@@ -143,38 +142,34 @@ int Evaluator::Evaluate(const Board& board){
     const auto b_kssScore = KingOpenFileScore(false, board, blackMaterial);
     score += w_kssScore - b_kssScore;
 
-    //const auto wPP = PassedPawnScore(true, whiteMaterial, blackMaterial);
-    //const auto bPP = PassedPawnScore(false,whiteMaterial,blackMaterial);
-    //score += wPP - bPP;
+    const auto wPP = PassedPawnScore(true, whiteMaterial, blackMaterial);
+    const auto bPP = PassedPawnScore(false,whiteMaterial,blackMaterial);
+    score += wPP - bPP;
 
     // normalise to side to move
     return score * (board.whiteToMove() ? 1 : -1);
 }
 
 int Evaluator::MaterialScore(const MaterialRecord& relevantMaterial){
-
-    int pieceIdx= 0;
+    int pieceIdx = 0;
     int materialScore = 0;
 
-    for (const auto value : pieceValues) {
+    for (const auto value: pieceValues) {
         switch (pieceIdx) {
             case 0:
-                materialScore+= relevantMaterial.pawnCount * value;
+                materialScore += relevantMaterial.pawnCount * value;
                 break;
             case 1:
-                materialScore+= relevantMaterial.knightCount * value;
+                materialScore += relevantMaterial.knightCount * value;
                 break;
             case 2:
-                materialScore+= relevantMaterial.bishopCount * value;
+                materialScore += relevantMaterial.bishopCount * value;
                 break;
             case 3:
-                materialScore+= relevantMaterial.rookCount * value;
+                materialScore += relevantMaterial.rookCount * value;
                 break;
             case 4:
-                materialScore+= relevantMaterial.queenCount * value;
-                break;
-            case 5:
-                materialScore+= relevantMaterial.kingCount * value;
+                materialScore += relevantMaterial.queenCount * value;
                 break;
             default: break;
         }
@@ -184,7 +179,7 @@ int Evaluator::MaterialScore(const MaterialRecord& relevantMaterial){
 }
 
 int Evaluator::PieceSquareScore(const bool forWhite, const MaterialRecord& relevantMaterial,
-                                        const float endGameScore){
+                                const float endGameScore){
     int pieceIdx = 0;
     int pieceSquareScore = 0;
     const auto pieces = forWhite ? whitePieces : blackPieces;
@@ -293,49 +288,47 @@ int Evaluator::KingShieldScoreByColour(const bool forWhite, const Board& board){
 }
 
 int Evaluator::KingOpenFileScore(const bool forWhite, const Board& board, const MaterialRecord& material){
-
     if (material.King == 0ULL) return 0; // No king
     const auto asSquare = static_cast<Square>(std::countr_zero(material.King));
 
-    const auto piecesAheadOnFile = countOccupantsForward(forWhite, asSquare, board.getOccupancy(Piece(Pawn, White)) | board.getOccupancy(Piece(Pawn,Black)));
+    const auto piecesAheadOnFile = countOccupantsForward(forWhite, asSquare,
+                                                         board.getOccupancy(Piece(Pawn, White)) | board.getOccupancy(
+                                                             Piece(Pawn, Black)));
     if (piecesAheadOnFile == 0)
         return -openfilePenalty; // penalty for an open file
     return 0;
 }
 
-int Evaluator::PassedPawnScore(const bool forWhite, const MaterialRecord& whiteMaterial, const MaterialRecord& blackMaterial){
-
+int Evaluator::PassedPawnScore(const bool forWhite, const MaterialRecord& whiteMaterial,
+                               const MaterialRecord& blackMaterial){
     Bitboard relevantPawns = forWhite ? whiteMaterial.Pawns : blackMaterial.Pawns;
     const Bitboard pawnMask = forWhite ? blackMaterial.Pawns : whiteMaterial.Pawns;
     int totalPassedPawns = 0;
 
     while (relevantPawns) {
-
         const auto passedPawnSquare = static_cast<Square>(std::countr_zero(relevantPawns));
         const auto raf = squareToRankAndFile(passedPawnSquare);
         bool isPassed = true;
 
         // check file left
         if (raf.file > 0) {
-
             const auto leftSquare = passedPawnSquare - 1; // (left from white's perspective
-            if (countOccupantsForward(forWhite, leftSquare,pawnMask) > 0) isPassed = false;
-
+            if (countOccupantsForward(forWhite, leftSquare, pawnMask) > 0) isPassed = false;
         }
         // check same file
 
-        if ( isPassed && countOccupantsForward(forWhite, passedPawnSquare,pawnMask) > 0) isPassed = false;
+        if (isPassed && countOccupantsForward(forWhite, passedPawnSquare, pawnMask) > 0) isPassed = false;
 
         // check file right
         if (isPassed && raf.file < 7) {
             const auto rightSquare = passedPawnSquare + 1;
-            if (countOccupantsForward(forWhite, rightSquare,pawnMask) > 0) isPassed = false;
+            if (countOccupantsForward(forWhite, rightSquare, pawnMask) > 0) isPassed = false;
         }
 
         if (isPassed)
             totalPassedPawns += 1;
 
-        relevantPawns &= relevantPawns -1;
+        relevantPawns &= relevantPawns - 1;
     }
 
     return totalPassedPawns * passedPawnBonus;
@@ -347,7 +340,8 @@ void Evaluator::PopulateMaterialRecord(const Board& board, const bool forWhite, 
     int pieceIdx = 0;
 
     // material score loop
-    for (const Piece piece: pieces) { const auto placements = board.getOccupancy(piece);
+    for (const Piece piece: pieces) {
+        const auto placements = board.getOccupancy(piece);
         const auto count = std::popcount(placements);
 
         // we'll use these placements later in the eval function, may as well cache them to avoid loads of calls to getOccupancy
