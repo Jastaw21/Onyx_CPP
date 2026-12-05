@@ -198,6 +198,34 @@ void Board::addMoveFlags(Move& move){
     }
 }
 
+void Board::makeNullMove(){
+
+    pushHistory(Piece());
+    zobrist_ ^= Zobrist::whiteToMove;
+    if (enPassantSquare_ != -1)
+        zobrist_ ^= Zobrist::enPassantSquare[enPassantSquare_];
+    enPassantSquare_ = -1;
+
+
+    whiteToMove_ = !whiteToMove_;
+
+    halfMoves_++;
+
+    // if black last moved (now white as we have already flipped), we get another full move
+    if (whiteToMove_)
+        fullMoves_++;
+}
+void Board::unmakeNullMove(){
+
+    const auto lastState = history_.back();
+    history_.pop_back();
+    zobrist_         = lastState.hash;
+    enPassantSquare_ = lastState.enPassantSquare;
+    halfMoves_       = lastState.halfMoves;
+    fullMoves_       = lastState.fullMoves;
+    whiteToMove_     = !whiteToMove_;
+}
+
 Bitboard Board::getOccupancy() const{ return std::accumulate(boards_.begin(), boards_.end(), 0ULL, std::bit_or<>()); }
 
 void Board::loadFen(const Fen& fen){ FromFen(fen); }
