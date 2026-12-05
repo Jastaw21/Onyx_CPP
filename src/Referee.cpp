@@ -12,7 +12,7 @@ bool Referee::MoveIsLegal(Board& board, const Move move){
     if (!pieceMoved.exists()) return false; // can't be legal - isn't a piece there
     if (pieceMoved.colour() != (board.whiteToMove() ? White : Black)) return false; // moving out of turn
 
-    if (pieceMoved.type() == King) { return fullLegalityTest(board, move); }
+    if (pieceMoved.type() == King || (move.flags() & EnPassant) != 0) { return fullLegalityTest(board, move); }
 
     const bool isWhite = pieceMoved.isWhite();
     const Colour colourMoved = pieceMoved.colour();

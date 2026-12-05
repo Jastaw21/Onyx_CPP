@@ -9,6 +9,7 @@
 #include "Fen.h"
 #include "Move.h"
 #include "Piece.h"
+#include "Referee.h"
 
 TEST(Core_Pieces, IsWhite){
     const auto whitePawn = Piece(PieceType::Pawn, Colour::White);
@@ -276,4 +277,12 @@ TEST(CoreTests, CanInitialiseWithAnEPSquare){
     bot.HandleCommand(cmd.value());
     EXPECT_EQ(bot.GetBoard().getFen(), "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq d3 0 1");
     EXPECT_TRUE(bot.GetBoard().enPassantSquare() != -1);
+}
+
+TEST(CoreTests, CantRevealCheckWithEnPassant){
+    auto board = Board("8/8/8/KPp4r/8/8/8/7k w - c6 0 1");
+    // white can in theory make an en passant, but exposes his king to a rook, should be illegal
+    // bxc6
+    auto move = Move(33, 42,EnPassant);
+    EXPECT_FALSE(Referee::MoveIsLegal(board,move));
 }
