@@ -34,8 +34,8 @@ bool Tokeniser::isMove(const std::string& token){
     return isMove;
 }
 
-bool Tokeniser::isPosition(const std::string& token){
-    // really weak check if it's a position
+bool Tokeniser::isFenPositionString(const std::string& token){
+    // a really weak & fallible check on whether it's a position string - does it have seven slashed?
     int slashCount = 0;
     for (const auto& c: token) { if (c == '/') { slashCount++; } }
     return slashCount == 7;
@@ -47,6 +47,10 @@ bool Tokeniser::isIntLiteral(const std::string& token){
 
 bool Tokeniser::isStringLiteral(const std::string& token){
     return std::ranges::all_of(token, [](const char c) { return std::isalpha(static_cast<unsigned char>(c)); });
+}
+
+bool Tokeniser::isSquareNotation(const std::string& token){
+    return token.length() == 2 && std::isalpha(token[0]) && std::isdigit(token[1]);
 }
 
 
@@ -124,14 +128,17 @@ void Tokeniser::handleToken(std::string& builtToken){
 TokenType Tokeniser::getUnknownTokenType(const std::string& token){
     if (isMove(token))
         return TokenType::MOVE_VALUE;
-    if (isPosition(token))
+    if (isFenPositionString(token))
         return TokenType::FEN_BODY;
+    if (isSquareNotation(token))
+        return TokenType::SQUARE_NOTATION;
     if (isIntLiteral(token))
         return TokenType::INT_LITERAL;
     if (isStringLiteral(token))
         return TokenType::STRING_LITERAL;
     if (token == "\n" || token == "\r")
         return TokenType::EOF_TOKEN;
+
 
     return TokenType::UNKNOWN;
 }

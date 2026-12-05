@@ -76,6 +76,7 @@ std::optional<Command> UCIParser::parsePosition(){
         while (peek().type == TokenType::STRING_LITERAL
                || peek().type == TokenType::INT_LITERAL
                || peek().type == TokenType::DASH
+               || peek().type == TokenType::SQUARE_NOTATION
         ) { result.fen += ' ' + consume().value; }
     }
 

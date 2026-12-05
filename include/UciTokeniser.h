@@ -23,7 +23,7 @@ enum class TokenType {
      SETOPTION, NAME, VALUE,
 
     // literals
-    INT_LITERAL, STRING_LITERAL, DASH,
+    INT_LITERAL, STRING_LITERAL, DASH, SQUARE_NOTATION,
 
     // parser utilities
     EOF_TOKEN, UNKNOWN,
@@ -34,7 +34,7 @@ enum class TokenType {
     FEN_TOKEN,
 
     // non uci helpers
-    DEBUG, True, False, EVAL
+    DEBUG, True, False, EVAL,
 };
 
 struct Token {
@@ -49,9 +49,10 @@ public:
     std::vector<Token>& getTokens(){ return tokens; }
 
     static bool isMove(const std::string& token);
-    static bool isPosition(const std::string& token);
+    static bool isFenPositionString(const std::string& token);
     static bool isIntLiteral(const std::string& token);
     static bool isStringLiteral(const std::string& token);
+    static bool isSquareNotation(const std::string& token);
 
 private:
 

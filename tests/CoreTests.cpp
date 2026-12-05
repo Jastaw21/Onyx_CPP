@@ -266,3 +266,14 @@ TEST(CoreTests, CountPiecesOnFile){
     EXPECT_EQ(countOccupantsForward(false,whiteSquare,pawns),1);
 
 }
+
+TEST(CoreTests, CanInitialiseWithAnEPSquare){
+    auto bot = CliBot();
+    auto parser = UCIParser();
+
+    auto cmd = parser.parse("position fen rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq d3 0 1");
+    EXPECT_TRUE(cmd.has_value());
+    bot.HandleCommand(cmd.value());
+    EXPECT_EQ(bot.GetBoard().getFen(), "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq d3 0 1");
+    EXPECT_TRUE(bot.GetBoard().enPassantSquare() != -1);
+}
