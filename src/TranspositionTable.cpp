@@ -181,6 +181,6 @@ const TTEntry* TranspositionTable::GetEntry(const ZobristHash key) const{
 }
 
 void TranspositionTable::Reset(){
-    table.clear();
+    std::fill(table.begin(), table.end(), TTEntry{});
     stats = TTStats();
 }
