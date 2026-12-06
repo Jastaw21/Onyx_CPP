@@ -21,6 +21,10 @@ SearchResults Searcher::search(const SearchOptions& options){
     SearchResults lastCompleted{bestScore, bestMove};
     killerMoves.fill(std::array{Move(), Move()});
 
+    int delta = 25;
+    int alpha = -INF, beta = INF;
+
+
     bool foundValidMove = false;
 
     // iterative deepening
@@ -30,13 +34,26 @@ SearchResults Searcher::search(const SearchOptions& options){
         for (int& i: pvLength)
             i = 0;
 
-        const auto [score, completed] = DoSearch(depth, 0, -INF, INF, 0, false);
+        SearchFlag result;
+        if (depth >=5 && !isMateScore(bestScore)) {
+            alpha = bestScore - delta;
+            beta = bestScore + delta;
+        }
+        while (true) {
+           result = DoSearch(depth,0,alpha,beta,0,false);
 
-        if (!completed)
+            if (!result.completed) break;
+            if (result.score <= alpha) {alpha = std::max(-INF, alpha - delta);} // failed low
+            else if (result.score >= beta){beta = std::min(INF, beta + delta);} // failed high
+            else break;
+            delta *= 2;
+        }
+
+        if (!result.completed)
             break; // stop requested
 
         foundValidMove = true;
-        bestScore = score;
+        bestScore = result.score;
         lastCompleted = {bestScore, bestMove};
         statistics_.depth = depth;
 
