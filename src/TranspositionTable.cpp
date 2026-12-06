@@ -106,7 +106,7 @@ void TranspositionTable::Store(const ZobristHash key, const Move move, const int
     }
 
     // always replace it on greater depth
-    if (existingEntry.depth < depth) {
+    if (existingEntry.depth <= depth) {
         table[index] = newEntry;
         stats.depthReplaced++;
         return;
