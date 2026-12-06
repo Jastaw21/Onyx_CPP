@@ -229,6 +229,16 @@ SearchFlag Searcher::DoSearch(const int depthRemaining, const int depthFromRoot,
         if (eval >= beta) {
             statistics_.betaCutoffs++;
 
+            // at the root this move is the new best, even though we're failing high (only possible with a narrowed root window)
+            if (depthFromRoot == 0) {
+                bestMove = move;
+                bestScore = beta;
+                pvTable[0][0] = move;
+                for (int i = 0; i < pvLength[1]; ++i)
+                    pvTable[0][i + 1] = pvTable[1][i];
+                pvLength[0] = pvLength[1] + 1;
+            }
+
             controller_->transpositionTable().Store(board.getHash(), move, EncodeMateScore(eval, depthFromRoot),
                                                     LOWER_BOUND, depthRemaining,
                                                     controller_->getAge());
