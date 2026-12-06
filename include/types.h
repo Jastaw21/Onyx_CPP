@@ -47,8 +47,8 @@ struct Statistics {
                     " ebf : "
                     << std::to_string(ebf()) << " betaCutoffs: " << std::to_string(betaCutoffs) << " hash cut: " <<
                     std::to_string(hashCutoffs) << " reduced: " << std::to_string(reducedSearches) << " full: " <<
-                    std::to_string(fullResearches) << "null cutoffs: " << std::to_string(nullCutoffs) <<
-                    "pvs researches: " << std::to_string(pvsResearches) << std::endl;
+                    std::to_string(fullResearches) << " null cutoffs: " << std::to_string(nullCutoffs) <<
+                    " pvs researches: " << std::to_string(pvsResearches) << std::endl;
     }
 };
 

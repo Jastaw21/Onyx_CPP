@@ -149,7 +149,6 @@ SearchFlag Searcher::DoSearch(const int depthRemaining, const int depthFromRoot,
         auto extension = 0;
         if (numExtensions <= maxExtensions && (isInCheckAfterMove || isPrePromotion)) {
             extension = 1;
-            numExtensions ++;
         }
 
         const int childExtensions = numExtensions + extension;
