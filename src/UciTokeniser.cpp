@@ -108,6 +108,8 @@ void Tokeniser::handleToken(std::string& builtToken){
     else if (builtToken == "winc") { type = TokenType::WINC; }
     // b inc
     else if (builtToken == "binc") { type = TokenType::BINC; }
+    // fixed time per move
+    else if (builtToken == "movetime") { type = TokenType::MOVETIME; }
     else if (builtToken == "perft"){type = TokenType::PERFT;}
     else if (builtToken == "fen") {type = TokenType::FEN_TOKEN;}
     else if (builtToken == "d") {type = TokenType::DEBUG;}

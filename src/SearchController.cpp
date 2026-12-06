@@ -71,6 +71,12 @@ void SearchController::onDepthComplete(const SearchInfo& info) const{
 }
 
 uint64_t SearchController::getTimePerMove(const SearchOptions& options) const{
+    // fixed time per move: use it all, less a small margin for stopping and reporting the move
+    if (options.tc.movetime > 0) {
+        constexpr int moveOverheadMs = 10;
+        return std::max(1, options.tc.movetime - moveOverheadMs);
+    }
+
     bool hasTimeLimit = false;
     const auto ourTime = board_.whiteToMove() ? options.tc.wtime : options.tc.btime;
     const auto ourInc = board_.whiteToMove() ? options.tc.winc : options.tc.binc;

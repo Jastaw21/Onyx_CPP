@@ -29,7 +29,7 @@ enum class TokenType {
     EOF_TOKEN, UNKNOWN,
 
     // time control
-    WTIME, BTIME, WINC, BINC,
+    WTIME, BTIME, WINC, BINC, MOVETIME,
     PERFT,
     FEN_TOKEN,
 
