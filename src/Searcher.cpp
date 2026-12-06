@@ -21,8 +21,6 @@ SearchResults Searcher::search(const SearchOptions& options){
     SearchResults lastCompleted{bestScore, bestMove};
     killerMoves.fill(std::array{Move(), Move()});
 
-    int delta = 25;
-    int alpha = -INF, beta = INF;
 
 
     bool foundValidMove = false;
@@ -35,6 +33,8 @@ SearchResults Searcher::search(const SearchOptions& options){
             i = 0;
 
         SearchFlag result;
+        int delta = 25;
+        int alpha = -INF, beta = INF;
         if (depth >=5 && !isMateScore(bestScore)) {
             alpha = bestScore - delta;
             beta = bestScore + delta;
@@ -44,7 +44,7 @@ SearchResults Searcher::search(const SearchOptions& options){
 
             if (!result.completed) break;
             if (result.score <= alpha) {alpha = std::max(-INF, alpha - delta);} // failed low
-            else if (result.score >= beta){beta = std::min(INF, beta + delta);} // failed high
+            else if (result.score >= beta){beta = std::min(INF, beta + delta); lastCompleted.bestMove = bestMove;} // failed high
             else break;
             delta *= 2;
         }
