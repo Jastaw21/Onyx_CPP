@@ -53,10 +53,10 @@ public:
 
         Option openFilePenalty = {
                     .name = "ofpen",
-                    .value = 5,
+                    .value = 10,
                     .min = 0,
                     .max = 100,
-                    .defaultValue = 5,
+                    .defaultValue = 10,
                     .isValid = true
                 };
         options_.addOption(openFilePenalty);
@@ -69,6 +69,9 @@ public:
                     .isValid = true
                 };
         options_.addOption(contempt);
+
+        // apply the defaults now, so play doesn't depend on whether the GUI sends any setoption
+        PushOptions();
     }
 
     Board& GetBoard(){ return board_; }
