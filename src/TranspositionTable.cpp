@@ -95,8 +95,9 @@ void TranspositionTable::Store(const ZobristHash key, const Move move, const int
     const uint64_t index = key & indexMask;
     const auto existingEntry = table[index];
     stats.attemptedStores++;
-
-    const TTEntry newEntry{key, move, score, bound, depth, age};
+    Move moveToStore = move;
+    if (moveToStore.isNullMove() && existingEntry.key == key) moveToStore = existingEntry.move;
+    const TTEntry newEntry{key, moveToStore, score, bound, depth, age};
 
     // empty - always replace
     if (existingEntry.key == 0) {
