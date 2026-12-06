@@ -12,6 +12,7 @@
 #include "utils.h"
 
 
+
 struct Move;
 
 struct BoardState {
@@ -78,7 +79,7 @@ public:
     void setOn(Piece piece, Square square);
     void setOff(Piece piece, Square square);
     void movePiece(Piece piece, Square from, Square to);
-
+    bool hasNonPawnMaterial();
 
 private:
 

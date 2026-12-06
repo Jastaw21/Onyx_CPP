@@ -43,6 +43,9 @@ void SearchController::PushOptions(Options& options) const{
     const auto& deepLMR = options["deepLMR"];
     worker_->GetSearcher().DeepLMR = std::get<int>(deepLMR.value);
 
+    const auto& nmr = options["nmr"];
+    worker_->GetSearcher().nullMoveReduction = std::get<int>(nmr.value);
+
     const auto& kingShieldSet = options["kspen"];
     Evaluator::kingShieldPenalty = std::get<int>(kingShieldSet.value);
 
