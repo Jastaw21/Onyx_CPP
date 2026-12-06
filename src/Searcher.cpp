@@ -30,7 +30,7 @@ SearchResults Searcher::search(const SearchOptions& options){
         for (int& i: pvLength)
             i = 0;
 
-        const auto [score, completed] = DoSearch(depth, 0, -INF, INF,0);
+        const auto [score, completed] = DoSearch(depth, 0, -INF, INF, 0, false);
 
         if (!completed)
             break; // stop requested
@@ -92,7 +92,8 @@ int Searcher::EncodeMateScore(const int score, const int depthFromRoot){
     return score;
 }
 
-SearchFlag Searcher::DoSearch(const int depthRemaining, const int depthFromRoot, int alpha, const int beta, int numExtensions){
+SearchFlag Searcher::DoSearch(const int depthRemaining, const int depthFromRoot, int alpha, const int beta,
+                              int numExtensions, bool isFromNullMove){
     if (statistics_.nodes % 2047 == 0 && token_.isStopped())
         return SearchFlag::Abort();
 
@@ -111,10 +112,24 @@ SearchFlag Searcher::DoSearch(const int depthRemaining, const int depthFromRoot,
         return SearchFlag{ttScore, true};
     }
 
+    // reached our depth - go into Quiescence to find a quiet position
     if (depthRemaining == 0) {
         const auto qEval = Quiescence(alpha, beta, depthFromRoot);
         if (!qEval.completed) return SearchFlag::Abort();
         return qEval;
+    }
+
+    // FIRST STEP - NULL MOVE REDUCTIONS
+    if (!isFromNullMove && depthFromRoot > 0 && beta - alpha == 1 && depthRemaining >= 3 && board.hasNonPawnMaterial()
+        && !Referee::IsInCheck(board, board.whiteToMove())) {
+        constexpr int NullMoveReduction = 2;
+        board.makeNullMove();
+        auto newDepthRemaining = std::max(0, depthRemaining -1 - NullMoveReduction);
+        auto r = DoSearch(newDepthRemaining, depthFromRoot +1 , -beta, - beta +1 , numExtensions, true);
+        board.unmakeNullMove();
+        if (!r.completed) return SearchFlag::Abort();
+        if (-r.score >= beta) {statistics_.nullCutoffs++; return SearchFlag{beta,true};}
+
     }
 
     auto moves = MoveList(board, false);
@@ -147,9 +162,7 @@ SearchFlag Searcher::DoSearch(const int depthRemaining, const int depthFromRoot,
         const auto isInCheckAfterMove = Referee::IsInCheck(board, board.whiteToMove());
 
         auto extension = 0;
-        if (numExtensions <= maxExtensions && (isInCheckAfterMove || isPrePromotion)) {
-            extension = 1;
-        }
+        if (numExtensions <= maxExtensions && (isInCheckAfterMove || isPrePromotion)) { extension = 1; }
 
         const int childExtensions = numExtensions + extension;
         const int newDepth = depthRemaining - 1 + extension;
@@ -157,14 +170,16 @@ SearchFlag Searcher::DoSearch(const int depthRemaining, const int depthFromRoot,
         int eval;
         if (legalMoveCount == 1) // first move, search fully
         {
-            result = DoSearch(newDepth, depthFromRoot + 1, -beta, -alpha,childExtensions);
-            if (!result.completed) {board.unmakeMove(move); return SearchFlag::Abort();}
+            result = DoSearch(newDepth, depthFromRoot + 1, -beta, -alpha, childExtensions, false);
+            if (!result.completed) {
+                board.unmakeMove(move);
+                return SearchFlag::Abort();
+            }
             eval = -result.score;
         }
 
         // later moves in the list, try three stages
         else {
-
             // previous lmr reductions
             int reduction = 0;
             if (!isInCheckAfterMove && extension == 0 && depthRemaining >= 2 && !capturedPiece.exists()) {
@@ -177,27 +192,35 @@ SearchFlag Searcher::DoSearch(const int depthRemaining, const int depthFromRoot,
             }
 
             // search the null window first
-            result = DoSearch(newDepth - reduction, depthFromRoot +1, -alpha -1, -alpha, childExtensions);
-            if (!result.completed) {board.unmakeMove(move); return SearchFlag::Abort();}
+            result = DoSearch(newDepth - reduction, depthFromRoot + 1, -alpha - 1, -alpha, childExtensions, false);
+            if (!result.completed) {
+                board.unmakeMove(move);
+                return SearchFlag::Abort();
+            }
             eval = -result.score;
 
             // so we reduced, but beat alpha. Let's search it again at full depth
-            if (reduction >0 && eval > alpha) {
+            if (reduction > 0 && eval > alpha) {
                 statistics_.fullResearches++;
-                result = DoSearch(newDepth, depthFromRoot +1, -alpha -1, -alpha, childExtensions);
-                if (!result.completed) {board.unmakeMove(move); return SearchFlag::Abort();}
+                result = DoSearch(newDepth, depthFromRoot + 1, -alpha - 1, -alpha, childExtensions, false);
+                if (!result.completed) {
+                    board.unmakeMove(move);
+                    return SearchFlag::Abort();
+                }
                 eval = -result.score;
             }
 
             // better than alpha but somewhere between alpha and beta, lets get a full score in the full window
             if (eval > alpha && eval < beta) {
                 statistics_.pvsResearches++;
-                result = DoSearch(newDepth, depthFromRoot + 1, -beta, -alpha, childExtensions);
-                if (!result.completed) { board.unmakeMove(move); return SearchFlag::Abort(); }
+                result = DoSearch(newDepth, depthFromRoot + 1, -beta, -alpha, childExtensions, false);
+                if (!result.completed) {
+                    board.unmakeMove(move);
+                    return SearchFlag::Abort();
+                }
                 eval = -result.score;
             }
         }
-
 
         board.unmakeMove(move);
         if (!result.completed) return SearchFlag::Abort();
@@ -237,7 +260,6 @@ SearchFlag Searcher::DoSearch(const int depthRemaining, const int depthFromRoot,
         if (Referee::IsInCheck(board, board.whiteToMove())) score = -MATE + depthFromRoot;
         else score = 0;
     } else score = alpha;
-
 
     controller_->transpositionTable()
             .Store(board.getHash(), bestMoveInNode, EncodeMateScore(score, depthFromRoot), storingBound,
@@ -295,17 +317,15 @@ bool Searcher::ProbeTT(Move& outTTMove,
         return true;
     }
 
-
     return false;
 }
 
 SearchFlag Searcher::Quiescence(int alpha, const int beta, const int depthFromRoot){
-
     if (statistics_.nodes % 2047 == 0 && token_.isStopped())
         return SearchFlag::Abort();
 
     if (Referee::isDraw(board))
-        return SearchFlag{-contempt,true};
+        return SearchFlag{-contempt, true};
 
     if (depthFromRoot >= MAX_PLY - 1)
         return {Evaluator::Evaluate(board), true};

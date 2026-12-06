@@ -248,25 +248,23 @@ TEST(Core_MakeMove, ApplyPromotionWithCapture){
 TEST(CoreTests, BuildBoardFromMoveString2){
     auto bot = CliBot();
     auto parser = UCIParser();
-    const auto moveString = "position fen rn1qkb1r/pppbpppp/1n6/3pP3/3P3N/7P/PPP2PP1/RNBQKB1R w KQkq - 0 1 moves b1c3 b8c6 h4f3 d7f5 e1d2 b6c4 f1c4 d5c4 d4d5 f7f6 g2g4 f5g6 e5e6 c6b4 d1e2 b4c2 a1b1 g6d3 e2d1 c2d4 b1a1 d8d6 h1e1 d4c2 d1c2 d3c2 d2c2 c7c6 f3d4 c6d5 c1e3 a7a5 a2a4 g7g5 c3b5 d6c5 d4f5 c5c6 b5d4 c6c5 a1a3 c5b4 e3d2 b4c5 e1e3 e8c8 d4b5";
+    const auto moveString =
+            "position fen rn1qkb1r/pppbpppp/1n6/3pP3/3P3N/7P/PPP2PP1/RNBQKB1R w KQkq - 0 1 moves b1c3 b8c6 h4f3 d7f5 e1d2 b6c4 f1c4 d5c4 d4d5 f7f6 g2g4 f5g6 e5e6 c6b4 d1e2 b4c2 a1b1 g6d3 e2d1 c2d4 b1a1 d8d6 h1e1 d4c2 d1c2 d3c2 d2c2 c7c6 f3d4 c6d5 c1e3 a7a5 a2a4 g7g5 c3b5 d6c5 d4f5 c5c6 b5d4 c6c5 a1a3 c5b4 e3d2 b4c5 e1e3 e8c8 d4b5";
     const auto command = parser.parse(moveString);
     bot.HandleCommand(command.value());
     const auto actualFen = bot.GetBoard().getFen();
     const auto expectedFen = "2kr1b1r/1p2p2p/4Pp2/pNqp1Np1/P1p3P1/R3R2P/1PKB1P2/8 b - - 13 24";
     EXPECT_EQ(actualFen, expectedFen);
-
-
 }
 
 TEST(CoreTests, CountPiecesOnFile){
     const auto board = Board("8/p7/p7/p7/p7/p7/p7/8 w - - 0 1");
 
     // counting all pieces
-    const auto whiteSquare = rankAndFileToSquare(2,0);
-    auto pawns = board.getOccupancy(Piece(Pawn,White)) | board.getOccupancy(Piece(Pawn,Black));
-    EXPECT_EQ(countOccupantsForward(true,whiteSquare,pawns),4);
-    EXPECT_EQ(countOccupantsForward(false,whiteSquare,pawns),1);
-
+    const auto whiteSquare = rankAndFileToSquare(2, 0);
+    auto pawns = board.getOccupancy(Piece(Pawn, White)) | board.getOccupancy(Piece(Pawn, Black));
+    EXPECT_EQ(countOccupantsForward(true,whiteSquare,pawns), 4);
+    EXPECT_EQ(countOccupantsForward(false,whiteSquare,pawns), 1);
 }
 
 TEST(CoreTests, CanInitialiseWithAnEPSquare){
@@ -284,13 +282,13 @@ TEST(CoreTests, CantRevealCheckWithEnPassant){
     auto board = Board("8/8/8/KPp4r/8/8/8/7k w - c6 0 1");
     // white can in theory make an en passant, but exposes his king to a rook, should be illegal
     // bxc6
-    auto move = Move(33, 42,EnPassant);
+    auto move = Move(33, 42, EnPassant);
     EXPECT_FALSE(Referee::MoveIsLegal(board,move));
 }
 
 TEST(CoreTests, MateText){
-    EXPECT_EQ(toMateText(MATE - 1), "mate 1");   // we mate next move
-    EXPECT_EQ(toMateText(MATE - 7), "mate 4");   // 7 ply = 4 of our moves
+    EXPECT_EQ(toMateText(MATE - 1), "mate 1"); // we mate next move
+    EXPECT_EQ(toMateText(MATE - 7), "mate 4"); // 7 ply = 4 of our moves
     EXPECT_EQ(toMateText(-(MATE - 2)), "mate -1"); // we get mated after 1 move
     EXPECT_TRUE(isMateScore(MATE - 1));
     EXPECT_FALSE(isMateScore(1500));
@@ -302,10 +300,10 @@ TEST(CoreTests, MakeNullMove){
     EXPECT_EQ(board.getFen(), FenHelpers::KiwiPeteFen);
     auto stm_pre = board.whiteToMove();
     board.makeNullMove();
-    EXPECT_EQ(board.getFen(),"r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R b KQkq - 0 1");
+    EXPECT_EQ(board.getFen(), "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R b KQkq - 0 1");
     EXPECT_NE(board.whiteToMove(), stm_pre);
-
 }
+
 TEST(CoreTests, UnMakeNullMove){
     auto board = Board(FenHelpers::KiwiPeteFen);
     auto wtmPre = board.whiteToMove();
@@ -323,13 +321,13 @@ TEST(CoreTests, UnMakeNullMove){
     auto moveCtrPost = board.halfMoves();
     auto fullMoveCtrPost = board.fullMoves();
     auto fenPost = board.getFen();
-    auto zobPost =  board.getHash();
+    auto zobPost = board.getHash();
 
-    EXPECT_EQ(wtmPost,wtmPre);
-    EXPECT_EQ(epPost,epPre);
+    EXPECT_EQ(wtmPost, wtmPre);
+    EXPECT_EQ(epPost, epPre);
     EXPECT_EQ(moveCtrPost, moveCtrPre);
     EXPECT_EQ(fullMoveCtrPost, fullMoveCtrPre);
-    EXPECT_EQ(fenPost,fenPre);
+    EXPECT_EQ(fenPost, fenPre);
     EXPECT_EQ(zobPost, zobPre);
 }
 
@@ -350,5 +348,20 @@ TEST(CoreTests, NullMoveClearsEnPassant){
 TEST(CoreTests, NullMoveHashMatchesRecompute){
     auto board = Board(FenHelpers::KiwiPeteFen);
     board.makeNullMove();
-    EXPECT_EQ(board.getHash(), Zobrist::fromBoard(&board));   // catches the [-1] read
+    EXPECT_EQ(board.getHash(), Zobrist::fromBoard(&board)); // catches the [-1] read
+}
+
+TEST(CoreTests, NonPawnMaterialCheckerWorks){
+    // should be true for both sides in startpos
+    auto board = Board(FenHelpers::StartPos);
+    EXPECT_TRUE(board.hasNonPawnMaterial());
+    board.makeNullMove();
+    EXPECT_TRUE(board.hasNonPawnMaterial());
+
+    board.loadFen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/3K4 b KQkq - 0 1");
+    // black has pawns
+    EXPECT_TRUE(board.hasNonPawnMaterial());
+    // white doesn't
+    board.makeNullMove();
+    EXPECT_FALSE(board.hasNonPawnMaterial());
 }

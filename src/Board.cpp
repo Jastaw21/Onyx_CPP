@@ -104,7 +104,7 @@ void Board::makeMove(const Move& move_){
     if (flags & Castling) {
         const auto rookTargetFile = moveTo.file == 6 ? 5 : 3; // always moves one inside
         const auto rookOriginFile = moveTo.file == 6 ? 7 : 0;
-        const auto movedRook =  Piece(Rook, pieceColour);
+        const auto movedRook = Piece(Rook, pieceColour);
         setOff(movedRook, rankAndFileToSquare(moveFrom.rank, rookOriginFile));
         setOn(movedRook, rankAndFileToSquare(moveFrom.rank, rookTargetFile));
     }
@@ -199,13 +199,11 @@ void Board::addMoveFlags(Move& move){
 }
 
 void Board::makeNullMove(){
-
     pushHistory(Piece());
     zobrist_ ^= Zobrist::whiteToMove;
     if (enPassantSquare_ != -1)
         zobrist_ ^= Zobrist::enPassantSquare[enPassantSquare_];
     enPassantSquare_ = -1;
-
 
     whiteToMove_ = !whiteToMove_;
 
@@ -216,15 +214,15 @@ void Board::makeNullMove(){
     if (whiteToMove_)
         fullMoves_++;
 }
-void Board::unmakeNullMove(){
 
+void Board::unmakeNullMove(){
     const auto lastState = history_.back();
     history_.pop_back();
-    zobrist_         = lastState.hash;
+    zobrist_ = lastState.hash;
     enPassantSquare_ = lastState.enPassantSquare;
-    halfMoves_       = lastState.halfMoves;
-    fullMoves_       = lastState.fullMoves;
-    whiteToMove_     = !whiteToMove_;
+    halfMoves_ = lastState.halfMoves;
+    fullMoves_ = lastState.fullMoves;
+    whiteToMove_ = !whiteToMove_;
 }
 
 Bitboard Board::getOccupancy() const{ return std::accumulate(boards_.begin(), boards_.end(), 0ULL, std::bit_or<>()); }
@@ -310,6 +308,15 @@ void Board::setOff(const Piece piece, const Square square){
 void Board::movePiece(const Piece piece, const Square from, const Square to){
     setOff(piece, from);
     setOn(piece, to);
+}
+
+bool Board::hasNonPawnMaterial(){
+    auto relevantKing = whiteToMove() ? Piece(King, White) : Piece(King, Black);
+    auto relevantPawn = whiteToMove() ? Piece(Pawn, White) : Piece(Pawn, Black);
+
+    auto kingAndPawn = getOccupancy(relevantKing) | getOccupancy(relevantPawn);
+    if (kingAndPawn == getOccupancy(whiteToMove() ? White : Black)) { return false; }
+    return true;
 }
 
 Bitboard Board::getOccupancy(const Colour colour) const{
