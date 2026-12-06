@@ -49,6 +49,8 @@ public:
     void makeMove(const Move& move_);
     void unmakeMove(const Move& move);
     void addMoveFlags(Move& move);
+    void makeNullMove();
+    void unmakeNullMove();
 
     // board state
     bool whiteToMove() const{ return whiteToMove_; }

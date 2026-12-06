@@ -32,8 +32,11 @@ struct Statistics {
     uint64_t betaCutoffs = 0;
     int hashCutoffs = 0;
 
+    int nullCutoffs = 0;
+
     int reducedSearches = 0;
     int fullResearches = 0;
+    int pvsResearches = 0;
 
 
     float ebf() const{ return depth > 0 ? std::pow(nodes, 1.0f / depth) : 0.0f; }
@@ -44,7 +47,8 @@ struct Statistics {
                     " ebf : "
                     << std::to_string(ebf()) << " betaCutoffs: " << std::to_string(betaCutoffs) << " hash cut: " <<
                     std::to_string(hashCutoffs) << " reduced: " << std::to_string(reducedSearches) << " full: " <<
-                    std::to_string(fullResearches) << std::endl;
+                    std::to_string(fullResearches) << " null cutoffs: " << std::to_string(nullCutoffs) <<
+                    " pvs researches: " << std::to_string(pvsResearches) << std::endl;
     }
 };
 

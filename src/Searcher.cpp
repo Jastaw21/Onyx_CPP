@@ -149,36 +149,58 @@ SearchFlag Searcher::DoSearch(const int depthRemaining, const int depthFromRoot,
         auto extension = 0;
         if (numExtensions <= maxExtensions && (isInCheckAfterMove || isPrePromotion)) {
             extension = 1;
-            numExtensions ++;
         }
 
-        bool needsFullSearch = true;
-        SearchFlag searchResults;
+        const int childExtensions = numExtensions + extension;
+        const int newDepth = depthRemaining - 1 + extension;
+        SearchFlag result;
+        int eval;
+        if (legalMoveCount == 1) // first move, search fully
+        {
+            result = DoSearch(newDepth, depthFromRoot + 1, -beta, -alpha,childExtensions);
+            if (!result.completed) {board.unmakeMove(move); return SearchFlag::Abort();}
+            eval = -result.score;
+        }
 
-        // try a slightly reduced search
-        if (!isInCheckAfterMove && extension == 0 && depthRemaining >= 2 && !capturedPiece.exists()) {
+        // later moves in the list, try three stages
+        else {
+
+            // previous lmr reductions
             int reduction = 0;
-            if (allMoveCount >= LMRThreshold)
-                reduction = 1;
-            if (depthRemaining >= 4 && allMoveCount >= DeepLMR)
-                reduction = 2;
+            if (!isInCheckAfterMove && extension == 0 && depthRemaining >= 2 && !capturedPiece.exists()) {
+                if (allMoveCount >= LMRThreshold)
+                    reduction = 1;
+                if (depthRemaining >= 4 && allMoveCount >= DeepLMR)
+                    reduction = 2;
+                if (reduction != 0)
+                    statistics_.reducedSearches++;
+            }
 
-            if (reduction > 0) {
-                statistics_.reducedSearches++;
-                searchResults = DoSearch(depthRemaining - 1 - reduction, depthFromRoot + 1, -alpha - 1, -alpha, numExtensions);
-                const auto reducedEval = -searchResults.score;
-                needsFullSearch = reducedEval > alpha;
-                if (needsFullSearch) statistics_.fullResearches++;
+            // search the null window first
+            result = DoSearch(newDepth - reduction, depthFromRoot +1, -alpha -1, -alpha, childExtensions);
+            if (!result.completed) {board.unmakeMove(move); return SearchFlag::Abort();}
+            eval = -result.score;
+
+            // so we reduced, but beat alpha. Let's search it again at full depth
+            if (reduction >0 && eval > alpha) {
+                statistics_.fullResearches++;
+                result = DoSearch(newDepth, depthFromRoot +1, -alpha -1, -alpha, childExtensions);
+                if (!result.completed) {board.unmakeMove(move); return SearchFlag::Abort();}
+                eval = -result.score;
+            }
+
+            // better than alpha but somewhere between alpha and beta, lets get a full score in the full window
+            if (eval > alpha && eval < beta) {
+                statistics_.pvsResearches++;
+                result = DoSearch(newDepth, depthFromRoot + 1, -beta, -alpha, childExtensions);
+                if (!result.completed) { board.unmakeMove(move); return SearchFlag::Abort(); }
+                eval = -result.score;
             }
         }
 
-        if (needsFullSearch)
-            searchResults = DoSearch(depthRemaining - 1 + extension, depthFromRoot + 1, -beta, -alpha, numExtensions);
-        board.unmakeMove(move);
 
-        if (!searchResults.completed) return SearchFlag::Abort();
-        // ReSharper disable once CppObjectMemberMightNotBeInitialized
-        const auto eval = -searchResults.score;
+        board.unmakeMove(move);
+        if (!result.completed) return SearchFlag::Abort();
 
         // beta cutoff
         if (eval >= beta) {

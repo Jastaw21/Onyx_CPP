@@ -10,6 +10,7 @@
 #include "Move.h"
 #include "Piece.h"
 #include "Referee.h"
+#include "Zobrist.h"
 
 TEST(Core_Pieces, IsWhite){
     const auto whitePawn = Piece(PieceType::Pawn, Colour::White);
@@ -293,4 +294,61 @@ TEST(CoreTests, MateText){
     EXPECT_EQ(toMateText(-(MATE - 2)), "mate -1"); // we get mated after 1 move
     EXPECT_TRUE(isMateScore(MATE - 1));
     EXPECT_FALSE(isMateScore(1500));
+}
+
+
+TEST(CoreTests, MakeNullMove){
+    auto board = Board(FenHelpers::KiwiPeteFen);
+    EXPECT_EQ(board.getFen(), FenHelpers::KiwiPeteFen);
+    auto stm_pre = board.whiteToMove();
+    board.makeNullMove();
+    EXPECT_EQ(board.getFen(),"r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R b KQkq - 0 1");
+    EXPECT_NE(board.whiteToMove(), stm_pre);
+
+}
+TEST(CoreTests, UnMakeNullMove){
+    auto board = Board(FenHelpers::KiwiPeteFen);
+    auto wtmPre = board.whiteToMove();
+    auto epPre = board.enPassantSquare();
+    auto moveCtrPre = board.halfMoves();
+    auto fullMoveCtrPre = board.fullMoves();
+    auto fenPre = board.getFen();
+    auto zobPre = board.getHash();
+
+    board.makeNullMove();
+    board.unmakeNullMove();
+
+    auto wtmPost = board.whiteToMove();
+    auto epPost = board.enPassantSquare();
+    auto moveCtrPost = board.halfMoves();
+    auto fullMoveCtrPost = board.fullMoves();
+    auto fenPost = board.getFen();
+    auto zobPost =  board.getHash();
+
+    EXPECT_EQ(wtmPost,wtmPre);
+    EXPECT_EQ(epPost,epPre);
+    EXPECT_EQ(moveCtrPost, moveCtrPre);
+    EXPECT_EQ(fullMoveCtrPost, fullMoveCtrPre);
+    EXPECT_EQ(fenPost,fenPre);
+    EXPECT_EQ(zobPost, zobPre);
+}
+
+TEST(CoreTests, NullMoveClearsEnPassant){
+    auto board = Board("rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq d3 0 1");
+    const auto fenPre = board.getFen();
+    const auto hashPre = board.getHash();
+
+    board.makeNullMove();
+    EXPECT_EQ(board.enPassantSquare(), -1);
+    EXPECT_EQ(board.getHash(), Zobrist::fromBoard(&board));
+
+    board.unmakeNullMove();
+    EXPECT_EQ(board.getFen(), fenPre);
+    EXPECT_EQ(board.getHash(), hashPre);
+}
+
+TEST(CoreTests, NullMoveHashMatchesRecompute){
+    auto board = Board(FenHelpers::KiwiPeteFen);
+    board.makeNullMove();
+    EXPECT_EQ(board.getHash(), Zobrist::fromBoard(&board));   // catches the [-1] read
 }
