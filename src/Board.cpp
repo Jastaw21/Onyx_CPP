@@ -209,7 +209,8 @@ void Board::makeNullMove(){
 
     whiteToMove_ = !whiteToMove_;
 
-    halfMoves_++;
+    // in null case, we reset - this stops matching state across null moves in history checks
+    halfMoves_ = 0;
 
     // if black last moved (now white as we have already flipped), we get another full move
     if (whiteToMove_)

@@ -302,7 +302,7 @@ TEST(CoreTests, MakeNullMove){
     EXPECT_EQ(board.getFen(), FenHelpers::KiwiPeteFen);
     auto stm_pre = board.whiteToMove();
     board.makeNullMove();
-    EXPECT_EQ(board.getFen(),"r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R b KQkq - 1 1");
+    EXPECT_EQ(board.getFen(),"r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R b KQkq - 0 1");
     EXPECT_NE(board.whiteToMove(), stm_pre);
 
 }
