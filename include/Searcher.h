@@ -59,6 +59,7 @@ public:
         LMRThreshold = other.LMRThreshold;
         contempt = other.contempt;
         DeepLMR = other.DeepLMR;
+        nullMoveReduction = other.nullMoveReduction;
     }
     static int DecodeMateScore(int score, int depthFromRoot);
     static int EncodeMateScore(int score, int depthFromRoot);
@@ -66,6 +67,7 @@ public:
     int LMRThreshold = 4;
     int contempt = 0;
     int DeepLMR = 8;
+    int nullMoveReduction = 2;
 
 private:
 

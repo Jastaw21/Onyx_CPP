@@ -122,10 +122,10 @@ SearchFlag Searcher::DoSearch(const int depthRemaining, const int depthFromRoot,
     // FIRST STEP - NULL MOVE REDUCTIONS
     if (!isFromNullMove && depthFromRoot > 0 && beta - alpha == 1 && depthRemaining >= 3 && board.hasNonPawnMaterial()
         && !Referee::IsInCheck(board, board.whiteToMove())) {
-        constexpr int NullMoveReduction = 2;
+
         board.makeNullMove();
-        auto newDepthRemaining = std::max(0, depthRemaining -1 - NullMoveReduction);
-        auto r = DoSearch(newDepthRemaining, depthFromRoot +1 , -beta, - beta +1 , numExtensions, true);
+        const auto newDepthRemaining = std::max(0, depthRemaining -1 - nullMoveReduction);
+        const auto r = DoSearch(newDepthRemaining, depthFromRoot +1 , -beta, - beta +1 , numExtensions, true);
         board.unmakeNullMove();
         if (!r.completed) return SearchFlag::Abort();
         if (-r.score >= beta) {statistics_.nullCutoffs++; return SearchFlag{beta,true};}

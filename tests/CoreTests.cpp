@@ -365,3 +365,14 @@ TEST(CoreTests, NonPawnMaterialCheckerWorks){
     board.makeNullMove();
     EXPECT_FALSE(board.hasNonPawnMaterial());
 }
+
+TEST(CoreTests,SetNMRWOrks){
+    auto bot = CliBot();
+    auto parser = UCIParser();
+    EXPECT_EQ(bot.GetSearchController().searcher().nullMoveReduction, 2);
+    auto cmd = parser.parse("setoption name nmr value 5");
+    ASSERT_TRUE(cmd.has_value());
+    bot.HandleCommand(cmd.value());
+    EXPECT_EQ(bot.GetSearchController().searcher().nullMoveReduction, 5);
+
+}

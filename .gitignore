@@ -13,3 +13,5 @@ Testing
 /vcs vps.txt
 /CMakeSettings.json
 /build-dir
+/test.sh
+/test_options.sh
