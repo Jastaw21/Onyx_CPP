@@ -52,6 +52,14 @@ public:
     SearchResults search(const SearchOptions& options);
     Board& GetBoard() const{ return board; }
     void Log() const {statistics_.Log();}
+    const Statistics& Stats() const{ return statistics_; }
+
+    // copy the tunable settings (set via setoption) from another searcher
+    void copySettingsFrom(const Searcher& other){
+        LMRThreshold = other.LMRThreshold;
+        contempt = other.contempt;
+        DeepLMR = other.DeepLMR;
+    }
     static int DecodeMateScore(int score, int depthFromRoot);
     static int EncodeMateScore(int score, int depthFromRoot);
 

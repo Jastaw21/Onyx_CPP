@@ -34,7 +34,7 @@ enum class TokenType {
     FEN_TOKEN,
 
     // non uci helpers
-    DEBUG, True, False, EVAL,
+    DEBUG, True, False, EVAL, BENCH,
 };
 
 struct Token {

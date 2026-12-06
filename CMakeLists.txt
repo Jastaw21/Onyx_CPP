@@ -43,6 +43,8 @@ add_library(OnyxCoreLib
         src/MoveList.cpp
         include/Options.h
         include/kingShields.h
+        include/Bench.h
+        src/Bench.cpp
 )
 add_subdirectory(tests)
 target_include_directories(OnyxCoreLib

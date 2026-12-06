@@ -4,10 +4,18 @@
 #include "Zobrist.h"
 #include "include/Fen.h"
 
-int main(){
+int main(const int argc, char* argv[]){
     CliBot engine;
     UCIParser parser;
     Zobrist::init();
+
+    // command line bench: OnyxCPP.exe bench [depth]
+    if (argc > 1 && std::string(argv[1]) == "bench") {
+        BenchCommand bench;
+        if (argc > 2) bench.depth = std::stoi(argv[2]);
+        engine.HandleCommand(bench);
+        return 0;
+    }
 
     std::string line;
 

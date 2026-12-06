@@ -38,6 +38,12 @@ std::optional<Command> UCIParser::parse(const std::string& parseTarget){
         if (type == TokenType::SETOPTION) { return parseSetOption(); }
 
         if (type == TokenType::EVAL) {return  EvalCommand{};}
+
+        if (type == TokenType::BENCH) {
+            BenchCommand bench;
+            if (peek().type == TokenType::INT_LITERAL) bench.depth = std::stoi(consume().value);
+            return bench;
+        }
     }
 
     return std::nullopt; // no valid command found

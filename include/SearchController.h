@@ -43,6 +43,7 @@ public:
     TranspositionTable& transpositionTable(){ return transpositionTable_; }
     SearchResults results() const{ return worker_->getLastResults(); }
     int getAge() const{ return age; }
+    Searcher& searcher(){ return worker_->GetSearcher(); }
 
 private:
 

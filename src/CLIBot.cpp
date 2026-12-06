@@ -6,6 +6,7 @@
 
 #include <iostream>
 
+#include "Bench.h"
 #include "PerftRunner.h"
 
 void CliBot::onSetOption(const SetOptionCommand& setOptionCommand){
@@ -64,3 +65,10 @@ void CliBot::onPrintDebug(PrintDebugCommand printDebugCommand) const{
 }
 
 void CliBot::onEval(EvalCommand evalCommand){}
+
+void CliBot::onBench(const BenchCommand& benchCommand){
+    controller_.stop(); // never bench while a search is running
+    const int depth = benchCommand.depth > 0 ? benchCommand.depth : Bench::DefaultDepth;
+    Bench::Run(controller_, depth, std::cout);
+    controller_.onNewGame(); // leave a clean TT behind
+}

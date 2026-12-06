@@ -47,6 +47,9 @@ struct SetOptionCommand {
 };
 
 struct EvalCommand{};
+struct BenchCommand {
+    int depth = 0; // 0 = Bench::DefaultDepth
+};
 
 using Command = std::variant<
     UCICommand,
@@ -58,7 +61,8 @@ using Command = std::variant<
     NewGameCommand,
     PrintDebugCommand,
     SetOptionCommand,
-    EvalCommand
+    EvalCommand,
+    BenchCommand
 >;
 
 class UCIParser {

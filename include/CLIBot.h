@@ -90,7 +90,8 @@ public:
                [this](const NewGameCommand& c)      { onNewGame(c); },
                [this](const PrintDebugCommand& c)   { onPrintDebug(c); },
                [this](const SetOptionCommand& c)    { onSetOption(c); },
-               [this](const EvalCommand& c)         { onEval(c);}
+               [this](const EvalCommand& c)         { onEval(c);},
+               [this](const BenchCommand& c)        { onBench(c);}
         }, cmd);
     }
 
@@ -112,6 +113,7 @@ private:
     void onNewGame(const NewGameCommand&);
     void onPrintDebug(PrintDebugCommand printDebugCommand) const;
     void onEval(EvalCommand evalCommand);
+    void onBench(const BenchCommand& benchCommand);
 
     Options options_{};
     void PushOptions(){ controller_.PushOptions(options_); }
