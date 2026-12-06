@@ -44,7 +44,12 @@ SearchResults Searcher::search(const SearchOptions& options){
 
             if (!result.completed) break;
             if (result.score <= alpha) {alpha = std::max(-INF, alpha - delta);} // failed low
-            else if (result.score >= beta){beta = std::min(INF, beta + delta); lastCompleted.bestMove = bestMove;} // failed high
+            else if (result.score >= beta) { // failed high
+                beta = std::min(INF, beta + delta);
+                lastCompleted.bestMove = bestMove;
+                // report the new best move now, so the GUI's last PV matches what we'd play if stopped here
+                if (callback_) callback_(SearchInfo{depth, result.score, bestMove.Data(), statistics_, rootPV(), true});
+            }
             else break;
             delta *= 2;
         }
@@ -57,14 +62,8 @@ SearchResults Searcher::search(const SearchOptions& options){
         lastCompleted = {bestScore, bestMove};
         statistics_.depth = depth;
 
-        if (callback_) {
-            std::string pv;
-            for (int i = 0; i < pvLength[0]; ++i) {
-                const auto move = pvTable[0][i];
-                pv += moveToNotation(move) + ' ';
-            }
-            callback_(SearchInfo{depth, bestScore, bestMove.Data(), statistics_, pv});
-        }
+        if (callback_)
+            callback_(SearchInfo{depth, bestScore, bestMove.Data(), statistics_, rootPV()});
     }
     bool canUse = true;
     if (!foundValidMove) {
@@ -95,6 +94,13 @@ SearchResults Searcher::search(const SearchOptions& options){
     }
 
     return lastCompleted;
+}
+
+std::string Searcher::rootPV() const{
+    std::string pv;
+    for (int i = 0; i < pvLength[0]; ++i)
+        pv += moveToNotation(pvTable[0][i]) + ' ';
+    return pv;
 }
 
 int Searcher::DecodeMateScore(const int score, const int depthFromRoot){
