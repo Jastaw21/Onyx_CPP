@@ -21,6 +21,8 @@ SearchResults Searcher::search(const SearchOptions& options){
     SearchResults lastCompleted{bestScore, bestMove};
     killerMoves.fill(std::array{Move(), Move()});
 
+
+
     bool foundValidMove = false;
 
     // iterative deepening
@@ -30,24 +32,38 @@ SearchResults Searcher::search(const SearchOptions& options){
         for (int& i: pvLength)
             i = 0;
 
-        const auto [score, completed] = DoSearch(depth, 0, -INF, INF, 0, false);
+        SearchFlag result;
+        int delta = 25;
+        int alpha = -INF, beta = INF;
+        if (depth >=5 && !isMateScore(bestScore)) {
+            alpha = bestScore - delta;
+            beta = bestScore + delta;
+        }
+        while (true) {
+           result = DoSearch(depth,0,alpha,beta,0,false);
 
-        if (!completed)
+            if (!result.completed) break;
+            if (result.score <= alpha) {alpha = std::max(-INF, alpha - delta);} // failed low
+            else if (result.score >= beta) { // failed high
+                beta = std::min(INF, beta + delta);
+                lastCompleted.bestMove = bestMove;
+                // report the new best move now, so the GUI's last PV matches what we'd play if stopped here
+                if (callback_) callback_(SearchInfo{depth, result.score, bestMove.Data(), statistics_, rootPV(), true});
+            }
+            else break;
+            delta *= 2;
+        }
+
+        if (!result.completed)
             break; // stop requested
 
         foundValidMove = true;
-        bestScore = score;
+        bestScore = result.score;
         lastCompleted = {bestScore, bestMove};
         statistics_.depth = depth;
 
-        if (callback_) {
-            std::string pv;
-            for (int i = 0; i < pvLength[0]; ++i) {
-                const auto move = pvTable[0][i];
-                pv += moveToNotation(move) + ' ';
-            }
-            callback_(SearchInfo{depth, bestScore, bestMove.Data(), statistics_, pv});
-        }
+        if (callback_)
+            callback_(SearchInfo{depth, bestScore, bestMove.Data(), statistics_, rootPV()});
     }
     bool canUse = true;
     if (!foundValidMove) {
@@ -78,6 +94,13 @@ SearchResults Searcher::search(const SearchOptions& options){
     }
 
     return lastCompleted;
+}
+
+std::string Searcher::rootPV() const{
+    std::string pv;
+    for (int i = 0; i < pvLength[0]; ++i)
+        pv += moveToNotation(pvTable[0][i]) + ' ';
+    return pv;
 }
 
 int Searcher::DecodeMateScore(const int score, const int depthFromRoot){
@@ -228,6 +251,16 @@ SearchFlag Searcher::DoSearch(const int depthRemaining, const int depthFromRoot,
         // beta cutoff
         if (eval >= beta) {
             statistics_.betaCutoffs++;
+
+            // at the root this move is the new best, even though we're failing high (only possible with a narrowed root window)
+            if (depthFromRoot == 0) {
+                bestMove = move;
+                bestScore = beta;
+                pvTable[0][0] = move;
+                for (int i = 0; i < pvLength[1]; ++i)
+                    pvTable[0][i + 1] = pvTable[1][i];
+                pvLength[0] = pvLength[1] + 1;
+            }
 
             controller_->transpositionTable().Store(board.getHash(), move, EncodeMateScore(eval, depthFromRoot),
                                                     LOWER_BOUND, depthRemaining,

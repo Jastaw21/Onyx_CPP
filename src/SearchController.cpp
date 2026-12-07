@@ -64,7 +64,7 @@ void SearchController::onDepthComplete(const SearchInfo& info) const{
                                   : "cp " + std::to_string(info.bestScore);
 
     std::cout
-            << "info depth " << info.depth << " multipv 1 " << "score " << score << " nodes "
+            << "info depth " << info.depth << " multipv 1 " << "score " << score << (info.lowerbound ? " lowerbound" : "") << " nodes "
             << info.stats.nodes << " nps " << static_cast<int>(info.stats.nodes / elapsed * 1000.0) << " time " <<
             elapsed
             << " pv " << info.pv << std::endl;

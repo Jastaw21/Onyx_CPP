@@ -40,6 +40,7 @@ struct SearchInfo {
     uint32_t Move;
     Statistics stats;
     std::string pv;
+    bool lowerbound = false; // score is only a lower bound (root failed high on an aspiration window)
 };
 
 class Searcher {
@@ -82,6 +83,7 @@ private:
     SearchController* controller_;
 
     SearchFlag DoSearch(int depthRemaining, int depthFromRoot, int alpha, int beta, int numExtensions, bool isFromNullMove);
+    std::string rootPV() const;
     bool ProbeTT(Move& outTTMove, int& outTTScore, int depthFromRoot, int depthRemaining, int alpha, int beta);
     SearchFlag Quiescence(int alpha, int beta, int depthFromRoot);
     void storeKillerMove(int depth, Move move);
