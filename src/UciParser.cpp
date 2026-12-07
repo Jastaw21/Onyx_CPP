@@ -108,6 +108,7 @@ std::optional<Command> UCIParser::parseGo(){
         || peek().type == TokenType::BTIME
         || peek().type == TokenType::WINC
         || peek().type == TokenType::BINC
+        || peek().type == TokenType::MOVETIME
         || peek().type == TokenType::PERFT
     ) {
         // now handle it
@@ -140,6 +141,10 @@ std::optional<Command> UCIParser::parseGo(){
             }
             case TokenType::BINC: {
                 if (peek().type == TokenType::INT_LITERAL) { tc.binc = std::stoi(consume().value); }
+                break;
+            }
+            case TokenType::MOVETIME: {
+                if (peek().type == TokenType::INT_LITERAL) { tc.movetime = std::stoi(consume().value); }
                 break;
             }
             default:

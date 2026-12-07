@@ -376,3 +376,30 @@ TEST(CoreTests,SetNMRWOrks){
     EXPECT_EQ(bot.GetSearchController().searcher().nullMoveReduction, 5);
 
 }
+
+TEST(CoreTests, ParsesGoMovetime){
+    auto parser = UCIParser();
+    const auto cmd = parser.parse("go movetime 1500");
+    ASSERT_TRUE(cmd.has_value());
+    const auto& go = std::get<GoCommand>(cmd.value());
+    EXPECT_EQ(go.timeControl.movetime, 1500);
+    EXPECT_TRUE(go.timeControl.isTimed());
+}
+
+TEST(CoreTests, ParsesGoMovetimeWithOtherTokens){
+    auto parser = UCIParser();
+    const auto cmd = parser.parse("go depth 6 movetime 200");
+    ASSERT_TRUE(cmd.has_value());
+    const auto& go = std::get<GoCommand>(cmd.value());
+    EXPECT_EQ(go.depth, 6);
+    EXPECT_EQ(go.timeControl.movetime, 200);
+}
+
+TEST(CoreTests, GoWithoutTimeIsUntimed){
+    auto parser = UCIParser();
+    const auto cmd = parser.parse("go depth 6");
+    ASSERT_TRUE(cmd.has_value());
+    const auto& go = std::get<GoCommand>(cmd.value());
+    EXPECT_EQ(go.timeControl.movetime, 0);
+    EXPECT_FALSE(go.timeControl.isTimed());
+}

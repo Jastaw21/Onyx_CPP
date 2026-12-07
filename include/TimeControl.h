@@ -11,8 +11,9 @@ struct TimeControl {
     int winc;
     int binc;
     int movestogo;
+    int movetime = 0; // fixed time for this move in ms, 0 = not set
     bool isTimed() const{
-        return wtime >0 || btime >0;
+        return wtime >0 || btime >0 || movetime > 0;
     }
 };
 
