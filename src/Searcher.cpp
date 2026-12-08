@@ -115,7 +115,7 @@ int Searcher::EncodeMateScore(const int score, const int depthFromRoot){
     return score;
 }
 
-SearchFlag Searcher::DoSearch(const int depthRemaining, const int depthFromRoot, int alpha, const int beta,
+SearchFlag Searcher::DoSearch(const int depthRemaining, const int depthFromRoot, int alpha, int beta,
                               int numExtensions, bool isFromNullMove){
     if (statistics_.nodes % 2047 == 0 && token_.isStopped())
         return SearchFlag::Abort();
@@ -124,6 +124,12 @@ SearchFlag Searcher::DoSearch(const int depthRemaining, const int depthFromRoot,
     if (depthFromRoot > 0) {
         if (Referee::isDraw(board))
             return SearchFlag{-contempt, true};
+    }
+
+    if (depthFromRoot > 0) {
+        alpha = std::max(alpha, -MATE + depthFromRoot);
+        beta = std::min(beta, MATE - depthFromRoot - 1);
+        if (alpha >= beta) return SearchFlag{alpha, true};
     }
 
     if (depthFromRoot >= MAX_PLY - 1)
