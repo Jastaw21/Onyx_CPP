@@ -68,7 +68,7 @@ public:
     int LMRThreshold = 4;
     int contempt = 0;
     int DeepLMR = 8;
-    int nullMoveReduction = 2;
+    int nullMoveReduction = 3;
 
 private:
 

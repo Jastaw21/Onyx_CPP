@@ -68,12 +68,19 @@ public:
 
         Option NMR = {
             .name = "nmr",
-            .value = 2,
+            .value = 3,
             .min = 0,
             .max = 5,
-            .defaultValue = 2,
+            .defaultValue = 3,
             .isValid = true
         };
+        // NMR 3 works
+        // [04:02:33] === FINAL RANKING (budget used up; 4000 games) ===
+        // [04:02:33]  #  value       Elo vs best   games   score  status
+        // [04:02:33]  1  nmr=3               0.0    2900   51.5%  survivor
+        // [04:02:33]  2  nmr=2     -3.4 +/- 18.8    2600   50.9%  survivor
+        // [04:02:33]  3  nmr=4    -14.3 +/- 22.8    1600   48.4%  survivor
+        // [04:02:33]  4  nmr=1    -35.1 +/- 31.2     900   45.4%  eliminated
         options_.addOption(NMR);
 
         // apply the defaults now, so play doesn't depend on whether the GUI sends any setoption
