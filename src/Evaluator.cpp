@@ -23,7 +23,7 @@ std::array<Piece, 6> Evaluator::blackPieces = {
             Piece(King, Black)
         };
 int Evaluator::kingShieldPenalty = 10;
-int Evaluator::openfilePenalty = 10;
+int Evaluator::openfilePenalty = 15;
 
 constexpr int queenEndgameWeight = 45;
 constexpr int rookEndgameWeight = 20;
