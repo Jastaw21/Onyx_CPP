@@ -2,6 +2,7 @@
 // Created by jacks on 08/02/2026.
 //
 
+// ReSharper disable CppDefinitionsOrder
 #include "Evaluator.h"
 
 #include "MagicBitboards.h"
@@ -23,7 +24,7 @@ std::array<Piece, 6> Evaluator::blackPieces = {
             Piece(King, Black)
         };
 int Evaluator::kingShieldPenalty = 10;
-int Evaluator::openfilePenalty = 15;
+int Evaluator::openfilePenalty = 18;
 
 constexpr int queenEndgameWeight = 45;
 constexpr int rookEndgameWeight = 20;

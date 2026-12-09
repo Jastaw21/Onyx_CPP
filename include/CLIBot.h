@@ -47,18 +47,13 @@ public:
                 };
         options_.addOption(kingShieldPenalty);
 
-        // [15:49:57] === FINAL RANKING (budget used up; 4000 games) ===
-        // [15:49:57]  #  value          Elo vs best   games   score  status
-        // [15:49:57]  1  ofpen=15               0.0    3600   51.7%  survivor
-        // [15:49:57]  2  ofpen=10     -6.7 +/- 23.4    1400   49.5%  survivor
-        // [15:49:57]  3  ofpen=1      -7.9 +/- 23.4    1400   49.3%  survivor
-        // [15:49:57]  4  ofpen=5     -20.5 +/- 22.1    1600   47.3%  survivor
+
         Option openFilePenalty = {
                     .name = "ofpen",
-                    .value = 15,
+                    .value = 18,
                     .min = 0,
                     .max = 100,
-                    .defaultValue = 15,
+                    .defaultValue = 18,
                     .isValid = true
                 };
         options_.addOption(openFilePenalty);
