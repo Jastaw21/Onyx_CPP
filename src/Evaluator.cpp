@@ -43,7 +43,7 @@ static float actualPieceValue(const Material& material){
             material.bishopCount * bishopEndgameWeight +
             material.knightCount * knightEndgameWeight;
 
-    return  std::min(1.0f, actVal / static_cast<float>(startPieceValue));
+    return std::min(1.0f, actVal / static_cast<float>(startPieceValue));
 }
 
 // clang-format off
@@ -118,27 +118,26 @@ Psq Evaluator::knightTables = Psq{
 
 // clang-format on
 int Evaluator::Evaluate(const Board& board){
-
     int score = 0;
 
-
     Material whiteMaterial;
-	Material blackMaterial;
+    Material blackMaterial;
     const auto whitePsqScore = EvaluateMaterial(board, true, whiteMaterial);
     const auto blackPsqScore = EvaluateMaterial(board, false, blackMaterial);
     const auto w_kssScore = KingSafetyScore(true, board, whiteMaterial);
     const auto b_kssScore = KingSafetyScore(false, board, blackMaterial);
 
-
     score += whitePsqScore.materialScore - blackPsqScore.materialScore;
     score += whitePsqScore.pieceSquareScore - blackPsqScore.pieceSquareScore;
+
+    score += BishopPairScore(whiteMaterial) - BishopPairScore(blackMaterial);
 
     score += w_kssScore - b_kssScore;
 
     return score * (board.whiteToMove() ? 1 : -1);
 }
 
-MaterialEval Evaluator::EvaluateMaterial(const Board& board, const bool forWhite, Material& outMaterial) {
+MaterialEval Evaluator::EvaluateMaterial(const Board& board, const bool forWhite, Material& outMaterial){
     const auto& pieces = forWhite ? whitePieces : blackPieces;
     MaterialEval eval{0, 0};
 
@@ -180,9 +179,7 @@ MaterialEval Evaluator::EvaluateMaterial(const Board& board, const bool forWhite
 
         // get the material score - don't bother for kings
         const auto pieceType = piece.type();
-        if (pieceType != King) {
-            eval.materialScore += count * pieceValues[pieceType];
-        }
+        if (pieceType != King) { eval.materialScore += count * pieceValues[pieceType]; }
 
         pieceIdx++;
     }
@@ -280,7 +277,6 @@ Psq& Evaluator::getTableByPieceType(const PieceType type){
 // clang-format on
 
 int Evaluator::KingSafetyScore(const bool forWhite, const Board& board, const Material& material){
-
     return KingOpenFileScore(forWhite, board, material);
 }
 
@@ -300,18 +296,18 @@ int Evaluator::KingShieldScoreByColour(const bool forWhite, const Board& board){
 }
 
 int Evaluator::KingOpenFileScore(const bool forWhite, const Board& board, const Material& material){
-
     if (material.King == 0ULL) return 0; // No king
     const auto asSquare = static_cast<Square>(std::countr_zero(material.King));
 
-    const auto piecesAheadOnFile = countOccupantsForward(forWhite, asSquare, board.getOccupancy(Piece(Pawn, White)) | board.getOccupancy(Piece(Pawn,Black)));
+    const auto piecesAheadOnFile = countOccupantsForward(forWhite, asSquare,
+                                                         board.getOccupancy(Piece(Pawn, White)) | board.getOccupancy(
+                                                             Piece(Pawn, Black)));
     if (piecesAheadOnFile == 0)
         return -openfilePenalty; // penalty for an open file
     return 0;
 }
 
-int Evaluator::PassedPawnScore(bool forWhite, Square pawnSquare, const Board& board, const Material& whiteMaterial, const Material& blackMaterial){
+int Evaluator::PassedPawnScore(bool forWhite, Square pawnSquare, const Board& board, const Material& whiteMaterial,
+                               const Material& blackMaterial){ return 0; }
 
-
-    return 0;
-}
+int Evaluator::BishopPairScore(const Material& material){ return material.bishopCount == 2 ? 20 : 0; }

@@ -43,6 +43,7 @@ public:
     static int KingShieldScoreByColour(bool forWhite, const Board& board);
     static int KingOpenFileScore(bool forWhite, const Board& board, const Material& material);
     static int PassedPawnScore(bool forWhite, Square pawnSquare, const Board& board, const Material& whiteMaterial, const Material& blackMaterial);
+    static int BishopPairScore(const Material& material);
     static int kingShieldPenalty;
     static int openfilePenalty;
 
@@ -56,7 +57,8 @@ private:
     static Psq knightTables;
 
     static int getScoreOnSquare(PieceType type, Square onSquare, bool isWhite, bool endGame);
-    static Psq& getTableByPieceType(const PieceType type);
+    static Psq& getTableByPieceType(PieceType type);
+
     static std::array<Piece, 6> whitePieces;
     static std::array<Piece, 6> blackPieces;
 };

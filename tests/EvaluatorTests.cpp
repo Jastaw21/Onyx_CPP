@@ -5,6 +5,7 @@
 #include <gtest/gtest.h>
 
 #include "Evaluator.h"
+#include "Fen.h"
 #include "MagicBitboards.h"
 
 TEST(EvaluatorTests, PieceSquareScore){
@@ -74,4 +75,39 @@ TEST(EvaluatorTests, BareKingUsesEndgameTable){
     const auto board = Board("4k3/8/8/8/8/8/8/4K3 w - - 0 1");
     Material mat;
     EXPECT_EQ(Evaluator::EvaluateMaterial(board, true, mat).pieceSquareScore, -30);
+}
+
+
+TEST(EvaluatorTests, BishopPairWorks){
+    auto board = Board(FenHelpers::StartPos);
+
+    Material whiteMat;
+    Material blackMat;
+    Evaluator::EvaluateMaterial(board,true,whiteMat);
+    Evaluator::EvaluateMaterial(board,false,blackMat);
+
+    // startpos - equal.
+    EXPECT_EQ(Evaluator::BishopPairScore(whiteMat),20);
+    EXPECT_EQ(Evaluator::BishopPairScore(whiteMat),Evaluator::BishopPairScore(blackMat));
+    EXPECT_EQ(Evaluator::Evaluate(board), 0);
+
+    // take the white bishop away - should lose
+    board.loadFen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RN1QKBNR b KQkq - 0 1");
+    whiteMat = Material();
+    blackMat = Material();
+    Evaluator::EvaluateMaterial(board,true,whiteMat);
+    Evaluator::EvaluateMaterial(board,false,blackMat);
+    EXPECT_EQ(Evaluator::BishopPairScore(whiteMat),0);
+    EXPECT_LT(Evaluator::BishopPairScore(whiteMat),Evaluator::BishopPairScore(blackMat));
+    EXPECT_GT(Evaluator::Evaluate(board), 0); // black to move
+
+    // and black - back to zero/even the white bishop away - should lose
+    board.loadFen("rn1qkbnr/pppppppp/8/8/8/8/PPPPPPPP/RN1QKBNR w KQkq - 0 1");
+    whiteMat = Material();
+    blackMat = Material();
+    Evaluator::EvaluateMaterial(board,true,whiteMat);
+    Evaluator::EvaluateMaterial(board,false,blackMat);
+    EXPECT_EQ(Evaluator::BishopPairScore(whiteMat),0);
+    EXPECT_EQ(Evaluator::BishopPairScore(whiteMat),Evaluator::BishopPairScore(blackMat));
+    EXPECT_EQ(Evaluator::Evaluate(board), 0); // black to move
 }
