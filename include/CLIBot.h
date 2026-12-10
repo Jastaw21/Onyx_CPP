@@ -67,21 +67,31 @@ public:
         options_.addOption(contempt);
 
         Option NMR = {
-            .name = "nmr",
-            .value = 2,
-            .min = 0,
-            .max = 5,
-            .defaultValue = 2,
-            .isValid = true
-        };
+                    .name = "nmr",
+                    .value = 2,
+                    .min = 0,
+                    .max = 5,
+                    .defaultValue = 2,
+                    .isValid = true
+                };
         options_.addOption(NMR);
+
+        Option bpScore = {
+                    .name = "bishopPair",
+                    .value = 20,
+                    .min = 0,
+                    .max = 90,
+                    .defaultValue = 20,
+                    .isValid = true
+                };
+        options_.addOption(bpScore);
 
         // apply the defaults now, so play doesn't depend on whether the GUI sends any setoption
         PushOptions();
     }
 
     Board& GetBoard(){ return board_; }
-    SearchController& GetSearchController(){return controller_;}
+    SearchController& GetSearchController(){ return controller_; }
 
     void onSetOption(const SetOptionCommand& setOptionCommand);
 

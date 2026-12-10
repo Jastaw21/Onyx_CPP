@@ -51,6 +51,9 @@ void SearchController::PushOptions(Options& options) const{
 
     const auto& ofPen = options["ofpen"];
     Evaluator::openfilePenalty = std::get<int>(ofPen.value);
+
+    const auto& bpScore = options["bishopPair"];
+    Evaluator::bishopPairScore = std::get<int>(bpScore.value);
 }
 
 void SearchController::onNewGame(){ transpositionTable_.Reset(); }

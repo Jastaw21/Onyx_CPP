@@ -24,6 +24,7 @@ std::array<Piece, 6> Evaluator::blackPieces = {
         };
 int Evaluator::kingShieldPenalty = 10;
 int Evaluator::openfilePenalty = 10;
+int Evaluator::bishopPairScore = 20;
 
 constexpr int queenEndgameWeight = 45;
 constexpr int rookEndgameWeight = 20;
@@ -310,4 +311,4 @@ int Evaluator::KingOpenFileScore(const bool forWhite, const Board& board, const 
 int Evaluator::PassedPawnScore(bool forWhite, Square pawnSquare, const Board& board, const Material& whiteMaterial,
                                const Material& blackMaterial){ return 0; }
 
-int Evaluator::BishopPairScore(const Material& material){ return material.bishopCount == 2 ? 20 : 0; }
+int Evaluator::BishopPairScore(const Material& material){ return material.bishopCount == 2 ? bishopPairScore : 0; }

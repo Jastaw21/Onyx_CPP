@@ -46,6 +46,7 @@ public:
     static int BishopPairScore(const Material& material);
     static int kingShieldPenalty;
     static int openfilePenalty;
+    static int bishopPairScore;
 
 private:
 

@@ -4,6 +4,7 @@
 
 #include <gtest/gtest.h>
 
+#include "CLIBot.h"
 #include "Evaluator.h"
 #include "Fen.h"
 #include "MagicBitboards.h"
@@ -80,6 +81,7 @@ TEST(EvaluatorTests, BareKingUsesEndgameTable){
 
 TEST(EvaluatorTests, BishopPairWorks){
     auto board = Board(FenHelpers::StartPos);
+    Evaluator::bishopPairScore = 20;
 
     Material whiteMat;
     Material blackMat;
@@ -88,6 +90,15 @@ TEST(EvaluatorTests, BishopPairWorks){
 
     // startpos - equal.
     EXPECT_EQ(Evaluator::BishopPairScore(whiteMat),20);
+    auto bot = CliBot();
+    auto parser = UCIParser();
+    auto c = parser.parse("setoption name bishopPair value 30");
+    bot.HandleCommand(c.value());
+    EXPECT_EQ(Evaluator::BishopPairScore(whiteMat),30);
+    auto c_reset = parser.parse("setoption name bishopPair value 20");
+    bot.HandleCommand(c_reset.value());
+    EXPECT_EQ(Evaluator::BishopPairScore(whiteMat),20);
+
     EXPECT_EQ(Evaluator::BishopPairScore(whiteMat),Evaluator::BishopPairScore(blackMat));
     EXPECT_EQ(Evaluator::Evaluate(board), 0);
 
@@ -110,4 +121,17 @@ TEST(EvaluatorTests, BishopPairWorks){
     EXPECT_EQ(Evaluator::BishopPairScore(whiteMat),0);
     EXPECT_EQ(Evaluator::BishopPairScore(whiteMat),Evaluator::BishopPairScore(blackMat));
     EXPECT_EQ(Evaluator::Evaluate(board), 0); // black to move
+}
+
+
+TEST(EvaluatorTests, SetBishop){
+    EXPECT_EQ(Evaluator::bishopPairScore, 20);
+    auto bot = CliBot();
+    auto parser = UCIParser();
+    auto c = parser.parse("setoption name bishopPair value 30");
+    ASSERT_TRUE(c.has_value());
+    bot.HandleCommand(c.value());
+
+    EXPECT_EQ(Evaluator::bishopPairScore, 30);
+
 }
